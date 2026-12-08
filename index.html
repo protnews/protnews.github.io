@@ -3,54 +3,340 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PROT · clasificado 🔒</title>
+<title>PROT · Archivo clasificado</title>
 <style>
-  :root { --bg: #0a0a0f; --card: #14141c; --accent: #ff5722; --text: #f5f5f7; --muted: #9a9aa5; }
+  :root {
+    /* neutros grafito cálido */
+    --bg: #14130f;
+    --surface: #1c1a16;
+    --raised: #23211c;
+    --line: rgba(242, 239, 232, .09);
+    --text: #f2efe8;
+    --muted: #a5a093;
+    /* acento de marca, reservado a la acción y al sello */
+    --accent: #ff5722;
+    --accent-ink: #a6430f;
+    --error: #e8837a;
+    /* papel */
+    --paper: #eae4d7;
+    --paper-fold: #ddd6c6;
+    --paper-line: rgba(30, 26, 18, .14);
+    --paper-ink: #4a443a;
+    --radius-control: 10px;
+    --radius-card: 16px;
+    --ease: cubic-bezier(.2, .6, .3, 1);
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   html, body { height: 100%; }
-  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; align-items: center; justify-content: center; }
-  #gate { text-align: center; max-width: 420px; width: 100%; padding: 24px; }
-  .lock { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 0 50px #ff572244; }
-  h1 { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
-  .msg { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin-top: 12px; }
-  .msg b { color: var(--accent); }
-  form { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
-  input { background: var(--card); border: 1px solid #ffffff14; border-radius: 12px; padding: 14px; color: var(--text); font-size: 15px; text-align: center; outline: none; transition: border-color .2s; }
-  input:focus { border-color: var(--accent); }
-  button { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: .2s; }
-  button:hover { filter: brightness(1.1); }
-  #error { color: #ff5252; font-size: 13px; margin-top: 12px; min-height: 18px; }
-  #app { display: none; position: fixed; inset: 0; width: 100%; height: 100%; border: none; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100svh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── barra ─────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 32px 20px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .mark {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .topbar .meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── escena ────────────────────────────── */
+  main {
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .panel { max-width: 420px; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .eyebrow svg { color: var(--muted); flex: none; }
+
+  h1 {
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+  }
+
+  .msg {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 12px;
+  }
+
+  form {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color .15s var(--ease), background-color .15s var(--ease);
+  }
+  input::placeholder { color: #6f6b62; }
+  input:hover { background: var(--raised); }
+  input:focus {
+    border-color: rgba(255, 87, 34, .55);
+    outline: none;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    background: var(--accent);
+    color: #14130f;
+    border: none;
+    border-radius: var(--radius-control);
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .15s var(--ease), transform .1s var(--ease);
+  }
+  button:hover { background: #ff6b3d; }
+  button:active { transform: scale(.985); }
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  #error {
+    color: var(--error);
+    font-size: 13px;
+    margin-top: 4px;
+    min-height: 20px;
+  }
+
+  /* ── momento: el sobre ─────────────────── */
+  .visual { margin: 0; }
+
+  .envelope {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    aspect-ratio: 4 / 3;
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 32px 64px -32px rgba(0, 0, 0, .7);
+  }
+
+  .envelope svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* sello de goma, único color de la escena */
+  .stamp {
+    position: absolute;
+    top: 62%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    border: 2px solid var(--accent-ink);
+    color: var(--accent-ink);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    background: rgba(234, 228, 215, .78);
+  }
+
+  .tag {
+    position: absolute;
+    left: 20px;
+    bottom: 16px;
+    font-size: 12px;
+    color: var(--paper-ink);
+    opacity: .7;
+  }
+
+  #app {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* ── entrada única ─────────────────────── */
+  .rise {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise .4s var(--ease) forwards;
+  }
+  .panel .rise:nth-child(1) { animation-delay: .02s; }
+  .panel .rise:nth-child(2) { animation-delay: .06s; }
+  .panel .rise:nth-child(3) { animation-delay: .1s; }
+  .panel .rise:nth-child(4) { animation-delay: .14s; }
+  .visual.rise { animation-delay: .18s; }
+
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise { opacity: 1; transform: none; animation: none; }
+    * { transition: none !important; }
+  }
+
+  /* ── responsive ────────────────────────── */
+  @media (max-width: 880px) {
+    main {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 40px 24px;
+      align-content: center;
+    }
+    .panel { max-width: 480px; }
+    h1 { font-size: 28px; }
+    .topbar { padding: 20px 24px 16px; }
+    .envelope { max-width: 440px; }
+  }
+
+  @media (max-width: 420px) {
+    .stamp { font-size: 13px; padding: 5px 11px; }
+    .tag { font-size: 11px; left: 16px; bottom: 14px; }
+  }
 </style>
 </head>
 <body>
-  <div id="gate">
-    <div class="lock">🔒</div>
-    <h1>Contenido clasificado</h1>
-    <p class="msg">No podés ver el contenido hasta no meter la <b>contraseña correcta</b> wawa</p>
-    <form id="form" autocomplete="off">
-      <input id="pass" type="password" placeholder="contraseña" />
-      <button type="submit">Entrar</button>
-    </form>
-    <div id="error"></div>
-  </div>
+  <header class="topbar">
+    <span class="mark">PROT</span>
+    <span class="meta mono">Archivo · acceso restringido</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <p class="eyebrow rise mono">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        Archivo clasificado
+      </p>
+
+      <h1 class="rise">Contenido clasificado</h1>
+
+      <p class="msg rise">Ingresá la contraseña para abrir el archivo</p>
+
+      <form id="form" class="rise" autocomplete="off">
+        <label for="pass">Contraseña</label>
+        <input id="pass" type="password" placeholder="••••••••" aria-describedby="error" />
+        <button type="submit">Abrir archivo</button>
+        <p id="error" role="alert"></p>
+      </form>
+    </section>
+
+    <figure class="visual rise">
+      <div class="envelope">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#efe9dd" />
+              <stop offset="1" stop-color="#e5dfd1" />
+            </linearGradient>
+          </defs>
+          <!-- frente del sobre -->
+          <rect width="400" height="300" fill="url(#paper)" />
+          <!-- solapa cerrada -->
+          <path d="M0 0H400L200 186Z" fill="#ddd6c6" />
+          <path d="M0 0L200 186M400 0L200 186" fill="none" stroke="rgba(30,26,18,.20)" stroke-width="1.2" />
+          <!-- pliegues inferiores -->
+          <path d="M0 300L200 186M400 300L200 186" fill="none" stroke="rgba(30,26,18,.07)" stroke-width="1.2" />
+          <!-- línea perforada: la firma -->
+          <path d="M0 186H400" fill="none" stroke="rgba(30,26,18,.42)" stroke-width="1.4" stroke-dasharray="6 6" />
+        </svg>
+        <span class="stamp">Clasificado</span>
+        <span class="tag mono">PROT · ARCHIVO</span>
+      </div>
+    </figure>
+  </main>
+
   <iframe id="app" title="PROT"></iframe>
+
   <script>
     const PASS = "protnescl";
     const form = document.getElementById("form");
     const input = document.getElementById("pass");
     const error = document.getElementById("error");
-    const gate = document.getElementById("gate");
     const app = document.getElementById("app");
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (input.value === PASS) {
         error.textContent = "";
-        gate.style.display = "none";
+        document.querySelector("main").style.display = "none";
+        document.querySelector(".topbar").style.display = "none";
+        document.body.style.gridTemplateRows = "1fr";
         app.style.display = "block";
         app.src = "app.html";
       } else {
-        error.textContent = "❌ contraseña incorrecta, no podés ver el contenido :c";
+        error.textContent = "Contraseña incorrecta";
         input.value = "";
         input.focus();
       }
